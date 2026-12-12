@@ -63,7 +63,7 @@ class GeminiTtsService(private val context: Context) {
             "You completed all course modules for this academic session."
         }
 
-        return "Official Rajiv Gandhi Proudyogiki Vishwavidyalaya examination result announcement. " +
+        return "Unofficial reading of an RGPV examination result. " +
                 "Congratulations ${result.studentName}! " +
                 "For enrollment number ${result.rollNo} in ${result.branch}, Semester ${result.semester}, " +
                 "your result status is ${result.resultStatus}. " +

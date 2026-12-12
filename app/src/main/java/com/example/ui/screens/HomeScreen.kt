@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Insights
-import com.example.data.model.SampleStudent
 import com.example.ui.components.CelebrationMusicCard
 import com.example.ui.components.CumulativeGpaCalculatorCard
 import com.example.ui.components.FormattedShareCard
@@ -184,46 +183,6 @@ fun HomeScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Quick Test Profiles Row
-        item {
-            Column {
-                Text(
-                    text = "Quick Sample Profiles:",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(viewModel.sampleStudents) { sample ->
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                if (rollNo == sample.rollNo) MaterialTheme.colorScheme.primary else Color.Transparent
-                            ),
-                            modifier = Modifier.clickable { viewModel.selectSample(sample) }
-                        ) {
-                            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                                Text(
-                                    text = sample.rollNo,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = "${sample.name} • Sem ${sample.sem}",
-                                    fontSize = 10.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
                         }
                     }
                 }
@@ -523,7 +482,7 @@ fun HomeScreen(
                             onClick = { resultTabMode = 0 },
                             label = {
                                 Text(
-                                    text = "🏛️ Official Marksheet",
+                                    text = "🏛️ Marksheet (unofficial)",
                                     fontWeight = if (resultTabMode == 0) FontWeight.Bold else FontWeight.Medium,
                                     fontSize = 12.sp
                                 )
@@ -556,7 +515,7 @@ fun HomeScreen(
             }
 
             if (resultTabMode == 0) {
-                // Official University Grade Sheet (100% Real Portal Replica)
+                // Grade sheet view of the fetched result
                 item {
                     RealRgpvMarksheetCard(result = result)
                 }

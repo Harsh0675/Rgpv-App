@@ -10,7 +10,6 @@ import com.example.data.local.ResultRepository
 import com.example.data.model.NotificationCategory
 import com.example.data.model.PortalConnectionStatus
 import com.example.data.model.RgpvNotification
-import com.example.data.model.SampleStudent
 import com.example.data.model.StudentResult
 import com.example.data.scraper.RgpvPortalScraper
 import com.example.data.scraper.RgpvScraper
@@ -29,7 +28,7 @@ class RgpvViewModel(application: Application) : AndroidViewModel(application) {
     val musicService = LyriaMusicService(application)
 
     // Form Inputs
-    val rollNoInput = MutableStateFlow("0827CS211045")
+    val rollNoInput = MutableStateFlow("")
     val selectedSemester = MutableStateFlow("6")
     val selectedProgram = MutableStateFlow("Grading")
     val userCustomApiKey = MutableStateFlow("")
@@ -65,21 +64,11 @@ class RgpvViewModel(application: Application) : AndroidViewModel(application) {
     val selectedPortalCategory = MutableStateFlow<NotificationCategory?>(null)
     val portalSearchQuery = MutableStateFlow("")
 
-    // Sample roll numbers for testing
-    val sampleStudents = listOf(
-        SampleStudent("0827CS211045", "Rahul Sharma", "Computer Science", "6", "6th Sem - High Distinction (8.42 SGPA)"),
-        SampleStudent("0101IT221015", "Ananya Verma", "Information Tech", "4", "4th Sem - Algorithms & OS (8.80 SGPA)"),
-        SampleStudent("0103EC201089", "Priyanshu Gupta", "Electronics & Comm", "8", "8th Sem - VLSI Final Sem (9.10 CGPA)"),
-        SampleStudent("0801ME211050", "Harshit Dubey", "Mechanical Engg", "5", "5th Sem - Machine Design (7.95 SGPA)")
-    )
-
     init {
-        // Pre-load default sample on launch so user has immediate rich preview
-        fetchResult(forceSample = true)
         refreshPortalData()
     }
 
-    fun fetchResult(forceSample: Boolean = false) {
+    fun fetchResult() {
         val roll = rollNoInput.value.trim().uppercase()
         if (roll.isEmpty()) {
             errorMessage.value = "Please enter an Enrollment Number (e.g., 0827CS211045)"
@@ -89,13 +78,15 @@ class RgpvViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             isLoading.value = true
             errorMessage.value = null
+            // Never leave an earlier result on screen for a new search
+            currentResult.value = null
+            isResultSaved.value = false
             statusBanner.value = "Fetching RGPV Semester ${selectedSemester.value} results..."
 
             val res = RgpvScraper.fetchResult(
                 rollNo = roll,
                 semester = selectedSemester.value,
-                program = selectedProgram.value,
-                forceSample = forceSample
+                program = selectedProgram.value
             )
 
             res.fold(
@@ -127,7 +118,6 @@ class RgpvViewModel(application: Application) : AndroidViewModel(application) {
             statusBanner.value = "Parsing HTML source table..."
             val parsed = RgpvScraper.parseHtmlResult(
                 html = html,
-                fallbackRoll = rollNoInput.value,
                 fallbackSem = selectedSemester.value
             )
             if (parsed != null && parsed.subjects.isNotEmpty()) {
@@ -136,16 +126,10 @@ class RgpvViewModel(application: Application) : AndroidViewModel(application) {
                 repository.saveResult(parsed)
                 isResultSaved.value = true
             } else {
-                errorMessage.value = "Could not parse RGPV table from the provided HTML. Verify table contains Subject Code and Grades."
+                errorMessage.value = "Could not parse RGPV table from the provided HTML. Paste the full page, with student name, roll number, SGPA, CGPA, result and the grades table."
             }
             isLoading.value = false
         }
-    }
-
-    fun selectSample(sample: SampleStudent) {
-        rollNoInput.value = sample.rollNo
-        selectedSemester.value = sample.sem
-        fetchResult(forceSample = true)
     }
 
     fun selectResult(result: StudentResult) {

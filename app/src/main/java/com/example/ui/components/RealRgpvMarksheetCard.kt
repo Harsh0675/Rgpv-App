@@ -166,7 +166,7 @@ fun RealRgpvMarksheetCard(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "TABULATION REGISTER / STATEMENT OF GRADES",
+                            text = "UNOFFICIAL RESULT SUMMARY",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 12.5.sp,
                             color = Color(0xFF4A148C),
@@ -454,13 +454,13 @@ fun RealRgpvMarksheetCard(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
                                     Text(
-                                        text = "Official Net Marksheet",
+                                        text = "Unofficial copy",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 10.sp,
                                         color = Color(0xFF1B5E20)
                                     )
                                     Text(
-                                        text = "RGPV-VERIFIED • result.rgpv.ac.in/result/BErslt.aspx",
+                                        text = "Verify at result.rgpv.ac.in",
                                         fontSize = 8.sp,
                                         fontFamily = FontFamily.Monospace,
                                         color = Color(0xFF757575)
@@ -468,25 +468,6 @@ fun RealRgpvMarksheetCard(
                                 }
                             }
 
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = "Sd/-",
-                                    fontSize = 10.sp,
-                                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                                    color = Color(0xFF616161)
-                                )
-                                Text(
-                                    text = "Controller of Examinations",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 10.5.sp,
-                                    color = Color(0xFF212121)
-                                )
-                                Text(
-                                    text = "RGPV, Bhopal (M.P.)",
-                                    fontSize = 9.sp,
-                                    color = Color(0xFF757575)
-                                )
-                            }
                         }
                     }
 
@@ -516,7 +497,7 @@ fun RealRgpvMarksheetCard(
                         ) {
                             Icon(imageVector = Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Share Official Result", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Share Result", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

@@ -56,7 +56,7 @@ object ResultShareHelper {
 📚 SUBJECT-WISE GRADES (${result.subjects.size} Courses):
 $subjectsSection
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Scraped & Verified via RGPV Result Scraper
+⚠️ Unofficial summary from a third-party app. Verify on the official portal.
 🌐 Official University Portal: https://result.rgpv.ac.in/result/BErslt.aspx
         """.trimIndent()
     }

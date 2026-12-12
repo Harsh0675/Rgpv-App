@@ -32,11 +32,3 @@ data class StudentResult(
     val timestamp: Long = System.currentTimeMillis(),
     val portalSource: String = "https://result.rgpv.ac.in/result/BErslt.aspx"
 )
-
-data class SampleStudent(
-    val rollNo: String,
-    val name: String,
-    val branch: String,
-    val sem: String,
-    val description: String
-)
