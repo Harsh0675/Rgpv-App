@@ -249,7 +249,7 @@ class RgpvViewModel(application: Application) : AndroidViewModel(application) {
             val speech = "Official announcement from Rajiv Gandhi Proudyogiki Vishwavidyalaya. " +
                     "Category: ${notice.category.label}. " +
                     "Headline: ${notice.title}. " +
-                    "Details: ${notice.summary}. Date published: ${notice.date}."
+                    "Details: ${notice.summary}."
 
             ttsService.generateAndPlaySpeech(
                 text = speech,

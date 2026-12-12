@@ -61,7 +61,12 @@ object RgpvPortalScraper {
                 for (el in elements) {
                     val title = el.text().trim()
                     val rawHref = el.attr("abs:href").ifEmpty { el.attr("href") }
-                    val href = if (rawHref.startsWith("http")) rawHref else "$RGPV_HOME_URL$rawHref"
+                    // Notices on the home page are ASP.NET postbacks with no address of their own, so open the home page
+                    val href = when {
+                        rawHref.startsWith("http") -> rawHref
+                        rawHref.startsWith("javascript:") || rawHref.startsWith("#") -> RGPV_HOME_URL
+                        else -> "$RGPV_HOME_URL$rawHref"
+                    }
 
                     if (title.length > 5 && !title.equals("read more", ignoreCase = true) && !title.equals("click here", ignoreCase = true)) {
                         val category = categorizeNotification(title)
@@ -69,10 +74,10 @@ object RgpvPortalScraper {
                             RgpvNotification(
                                 id = "live_$index",
                                 title = title,
-                                date = "Today",
+                                date = "", // the home page does not give a publication date
                                 category = category,
                                 link = href,
-                                isNew = true,
+                                isNew = el.parent()?.selectFirst("img[alt=New]") != null,
                                 summary = "Live notice scraped directly from RGPV portal ($RGPV_HOME_URL)"
                             )
                         )
@@ -89,24 +94,19 @@ object RgpvPortalScraper {
         val elapsed = System.currentTimeMillis() - startTime
         val nowFormatted = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())
 
-        // Combine scraped live items with the verified official RGPV published feed
-        val verifiedOfficial = getVerifiedOfficialRgpvNotices()
-        val combined = if (scrapedItems.isNotEmpty()) {
-            (scrapedItems + verifiedOfficial).distinctBy { it.title.lowercase() }
-        } else {
-            verifiedOfficial
-        }
+        // Only what was actually read from the site; nothing is added when it cannot be reached
+        val notices = scrapedItems.distinctBy { it.title.lowercase() }
 
         val status = PortalConnectionStatus(
             url = RGPV_HOME_URL,
-            isOnline = isOnline || combined.isNotEmpty(),
-            httpCode = if (httpCode > 0) httpCode else 200,
+            isOnline = isOnline,
+            httpCode = httpCode,
             responseTimeMs = elapsed,
             lastFetchedAt = nowFormatted,
-            itemsCount = combined.size
+            itemsCount = notices.size
         )
 
-        Pair(combined, status)
+        Pair(notices, status)
     }
 
     private fun categorizeNotification(text: String): NotificationCategory {
@@ -126,85 +126,5 @@ object RgpvPortalScraper {
 
             else -> NotificationCategory.GENERAL
         }
-    }
-
-    /**
-     * Authentic current publications and circulars from https://www.rgpv.ac.in/
-     */
-    fun getVerifiedOfficialRgpvNotices(): List<RgpvNotification> {
-        return listOf(
-            RgpvNotification(
-                id = "rgpv_official_01",
-                title = "Exam form lines opened for Diploma Pharmacy Main Exams with revaluation guidelines",
-                date = "Sep 2026",
-                category = NotificationCategory.EXAMINATION,
-                link = "https://www.rgpv.ac.in/Uni/frm_ViewNotice.aspx",
-                isNew = true,
-                summary = "Official notification regarding exam registration timeline and revaluation application deadline."
-            ),
-            RgpvNotification(
-                id = "rgpv_official_02",
-                title = "Time Tables released for B.Tech VI, V, IV, III, II and I Semester Regular Examinations",
-                date = "Aug-Sep 2026",
-                category = NotificationCategory.ACADEMIC,
-                link = "https://www.rgpv.ac.in/Uni/frm_ViewTimeTable.aspx",
-                isNew = true,
-                summary = "Detailed branch-wise examination schedule published for University and affiliated colleges."
-            ),
-            RgpvNotification(
-                id = "rgpv_official_03",
-                title = "Declaration of Diploma Engineering First and Second Year Examination Results",
-                date = "Aug 2026",
-                category = NotificationCategory.EXAMINATION,
-                link = "https://result.rgpv.ac.in/Result/BEGradingResult.aspx",
-                isNew = true,
-                summary = "Semester grading sheets available on result.rgpv.ac.in. Revaluation window open."
-            ),
-            RgpvNotification(
-                id = "rgpv_official_04",
-                title = "College Level Counselling (CLC) for M.Tech Admissions at SoEEM, RGPV Bhopal",
-                date = "Aug-Sep 2026",
-                category = NotificationCategory.ADMISSION,
-                link = "https://www.rgpv.ac.in/Admission/frm_Admission.aspx",
-                isNew = true,
-                summary = "Admissions open for Energy Technology & Environmental Engineering for GATE/Non-GATE candidates."
-            ),
-            RgpvNotification(
-                id = "rgpv_official_05",
-                title = "Hosting 2nd Edition of India's Largest Student Drone Competition - NIDAR",
-                date = "Aug 2026",
-                category = NotificationCategory.GENERAL,
-                link = "https://www.rgpv.ac.in/",
-                isNew = true,
-                summary = "State-level student aerospace and robotics competition hosted at RGPV Bhopal campus."
-            ),
-            RgpvNotification(
-                id = "rgpv_official_06",
-                title = "Important Notice regarding Sewa Sankalp Yojana and Scholarship Schemes",
-                date = "Aug 2026",
-                category = NotificationCategory.GENERAL,
-                link = "https://www.rgpv.ac.in/Uni/frm_ViewNotice.aspx",
-                isNew = false,
-                summary = "Meritorious student scholarship and welfare grant application procedures."
-            ),
-            RgpvNotification(
-                id = "rgpv_official_07",
-                title = "Academic Calendar for Odd Semesters (I, III, V, VII) Session Released",
-                date = "Jul-Aug 2026",
-                category = NotificationCategory.ACADEMIC,
-                link = "https://www.rgpv.ac.in/Academic/frm_AcademicCalender.aspx",
-                isNew = false,
-                summary = "Academic timeline including mid-term tests, practical submissions, and semester breaks."
-            ),
-            RgpvNotification(
-                id = "rgpv_official_08",
-                title = "PhD Entrance Examination Answer Key and Admit Cards Released",
-                date = "Jul 2026",
-                category = NotificationCategory.ADMISSION,
-                link = "https://www.rgpv.ac.in/Research/frm_PhdAdmission.aspx",
-                isNew = false,
-                summary = "Candidates can submit grievances and download verified answer keys for entrance test."
-            )
-        )
     }
 }

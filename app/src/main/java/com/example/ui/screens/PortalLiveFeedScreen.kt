@@ -126,11 +126,11 @@ fun PortalLiveFeedScreen(
                                     modifier = Modifier
                                         .size(10.dp)
                                         .clip(CircleShape)
-                                        .background(RgpvEmerald)
+                                        .background(if (connStatus.isOnline) RgpvEmerald else RgpvAmber)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "LIVE DATA FROM RGPV.AC.IN",
+                                    text = "NOTICES FROM RGPV.AC.IN",
                                     color = Color(0xFFFFD54F),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
@@ -173,7 +173,7 @@ fun PortalLiveFeedScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Real-time scrapers active for university announcements, timetables, and circulars.",
+                            text = "Announcements, timetables and circulars read from the university website.",
                             color = Color.White.copy(alpha = 0.75f),
                             fontSize = 11.sp
                         )
@@ -190,7 +190,12 @@ fun PortalLiveFeedScreen(
                                 color = Color.White.copy(alpha = 0.12f)
                             ) {
                                 Text(
-                                    text = "Status: HTTP ${connStatus.httpCode} OK",
+                                    text = when {
+                                        connStatus.lastFetchedAt.isEmpty() -> "Status: checking"
+                                        connStatus.isOnline -> "Status: HTTP ${connStatus.httpCode} OK"
+                                        connStatus.httpCode > 0 -> "Status: HTTP ${connStatus.httpCode}"
+                                        else -> "Status: offline"
+                                    },
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
@@ -202,7 +207,7 @@ fun PortalLiveFeedScreen(
                                 color = Color.White.copy(alpha = 0.12f)
                             ) {
                                 Text(
-                                    text = "${connStatus.itemsCount} Official Notices",
+                                    text = "${connStatus.itemsCount} Notices",
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
@@ -337,6 +342,20 @@ fun PortalLiveFeedScreen(
                         )
                     )
                 }
+            }
+        }
+
+        if (notices.isEmpty() && !isLoading && connStatus.lastFetchedAt.isNotEmpty()) {
+            item {
+                Text(
+                    text = if (connStatus.isOnline) {
+                        "No notices were found on the RGPV home page. Open the site using the links above."
+                    } else {
+                        "Could not load notices from rgpv.ac.in. Check your connection and tap refresh."
+                    },
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

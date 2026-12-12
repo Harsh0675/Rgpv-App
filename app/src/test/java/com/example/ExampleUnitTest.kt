@@ -2,7 +2,6 @@ package com.example
 
 import com.example.data.model.StudentResult
 import com.example.data.model.SubjectResult
-import com.example.data.scraper.RgpvPortalScraper
 import com.example.util.GpaCalculator
 import com.example.util.ResultShareHelper
 import org.junit.Assert.assertEquals
@@ -13,13 +12,6 @@ class ExampleUnitTest {
     @Test
     fun addition_isCorrect() {
         assertEquals(4, 2 + 2)
-    }
-
-    @Test
-    fun testVerifiedOfficialRgpvNotices() {
-        val notices = RgpvPortalScraper.getVerifiedOfficialRgpvNotices()
-        assertTrue(notices.isNotEmpty())
-        assertTrue(notices.any { it.title.contains("Diploma") || it.title.contains("B.Tech") })
     }
 
     @Test

@@ -9,6 +9,7 @@ An unofficial Android app for viewing RGPV B.E. / B.Tech semester results, built
 - Fetch a result by enrollment number and semester, or paste the result page's HTML
 - SGPA / CGPA calculator
 - Saved history on the device
+- Notices read from the RGPV home page (empty when the site cannot be reached)
 - Shareable text summary
 - Voice reading of a result, and optional celebration music (Gemini features need an API key)
 
